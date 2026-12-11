@@ -277,6 +277,14 @@ mark.h1{background:var(--h1)} mark.h2{background:var(--h2)} mark.h3{background:v
   .pst{break-before:auto;margin:10px 0 2px;font-weight:700;font-size:12.5pt}
   @page{margin:14mm}
 }
+  .qimgs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+  .qimg{max-width:100%;max-height:440px;border-radius:10px;border:1px solid var(--line,#ddd);background:#fff;object-fit:contain}
+  .oldbox{margin:14px 0;padding:12px 14px;border:1px dashed var(--line,#ccc);border-radius:12px}
+  .oldrow{display:flex;gap:8px;align-items:center;cursor:pointer;margin:6px 0}
+  .oldrow input{width:18px;height:18px}
+  .b-old{background:#efe7f6;color:#5b2a86}
+  .b-del{background:#fdecea;color:#9b2c1f}
+  .newnote{margin:14px 0;padding:12px 14px;border-radius:12px;background:#eef6ee;border:1px solid #bcd9bc;line-height:1.5}
 </style>
 </head>
 <body>
@@ -292,6 +300,10 @@ window.__start = function(){
 const D = JSON.parse((window.__DP || []).join(''));
 const M = D.meta, Q = {}; D.qs.forEach(q => Q[q.id] = q);
 const ALL = D.qs.map(q => q.id);
+const OLDK = {G:1, H:1};
+const isOld = i => !!(Q[i] && OLDK[Q[i].k]);
+const NEWQ = ALL.filter(i => !isOld(i)), OLDQ = ALL.filter(isOld);
+const POOL = () => (S.old ? ALL : NEWQ);
 const LET = 'ABCDE';
 const app = document.getElementById('app');
 const KEY = 'obgyn-bank-v1', CODE = 'OBG1';
@@ -306,7 +318,7 @@ window.addEventListener('storage', e => { if (e.key !== KEY || !e.newValue) retu
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const DOC = M.docs, LEC = M.lectures, GRP = M.groups;
 const docOf = id => LEC[Q[id].L] ? LEC[Q[id].L].d : null;
-const KIND = {F:'Final', M:'Mini OSCE', R:'Hayat recall'};
+const KIND = {F:'Final', M:'Mini OSCE', R:'Hayat recall', G:'Old Final', H:'Old Mini OSCE'};
 const TYPES = M.types;
 
 /* ---------- answers ---------- */
@@ -364,7 +376,7 @@ function setHL(id, parts, c){
 /* ---------- sets ---------- */
 function repeatedIds(){
   const g = {};
-  D.qs.filter(q => q.rp > 1).forEach(q => { (g[q.rs] = g[q.rs] || []).push(q.id); });
+  D.qs.filter(q => q.rp > 1 && (S.old || !OLDK[q.k])).forEach(q => { (g[q.rs] = g[q.rs] || []).push(q.id); });
   return Object.values(g).sort((a, b) => b.length - a.length || (a[0] < b[0] ? -1 : 1)).flat();
 }
 const live = {
@@ -383,21 +395,25 @@ function qVal(q, k){
   if (k === 'g') return q.g == null ? [] : [String(q.g)];
   if (k === 't') return q.ty;
   if (k === 'lv') return q.lv ? [String(q.lv)] : [];
-  if (k === 'tag'){ const t = []; if (q.rp > 1) t.push('rep'); if ((q.f||'').includes('c')) t.push('cor'); if ((q.f||'').includes('r')) t.push('reb'); if (S.fl[q.id]) t.push('flag'); if (hasNote(q.id)) t.push('note'); const L = lastOk(q.id); t.push(L === null ? 'new' : L ? 'right' : 'wrong'); return t; }
+  if (k === 'tag'){ const t = []; if (q.rp > 1) t.push('rep'); if ((q.f||'').includes('c')) t.push('cor'); if ((q.f||'').includes('r')) t.push('reb'); if ((q.f||'').includes('d')) t.push('del'); if (S.fl[q.id]) t.push('flag'); if (hasNote(q.id)) t.push('note'); const L = lastOk(q.id); t.push(L === null ? 'new' : L ? 'right' : 'wrong'); return t; }
   return [];
 }
 function filterIds(sel){
   sel = sel || S.fsel;
   const act = FKEYS.filter(k => sel[k] && sel[k].length);
-  return ALL.filter(i => act.every(k => { const v = qVal(Q[i], k); return sel[k].some(x => v.includes(x)); }));
+  const base = (S.old || sel.old || (sel.k || []).some(x => OLDK[x]) || (sel.b || []).some(x => /^o-/.test(x))) ? ALL : NEWQ;
+  return base.filter(i => act.every(k => { const v = qVal(Q[i], k); return sel[k].some(x => v.includes(x)); }));
 }
 function ids(cat){
   const [k, v] = cat.split(':');
   if (k === 'p') return M.papers[+v] || [];
   if (k === 'm') return (M.mpapers[+v] || []).flat();
   if (k === 'r') return M.recalls.flat();
-  if (k === 'L') return ALL.filter(i => Q[i].L === +v);
-  if (k === 'd') return ALL.filter(i => LEC[Q[i].L].d === v);
+  if (k === 'L') return POOL().filter(i => Q[i].L === +v);
+  if (k === 'd') return POOL().filter(i => LEC[Q[i].L].d === v);
+  if (k === 'o') return M.oldsets[+v] ? M.oldsets[+v].st.flat() : [];
+  if (k === 'oa') return v === 'H' ? OLDQ.filter(i => Q[i].k === 'H') : OLDQ.filter(i => Q[i].k === 'G');
+  if (k === 'oL') return OLDQ.filter(i => Q[i].L === +v);
   if (k === 'b') return ALL.filter(i => Q[i].b === v);
   if (k === 'rep') return repeatedIds();
   if (['mis','cor','flag','retry','notes','f','s'].includes(k)) return (S.snap[k] || []).filter(i => Q[i]);
@@ -407,6 +423,9 @@ function catName(cat){
   const [k, v] = cat.split(':');
   if (k === 'p') return 'Final paper ' + (+v + 1);
   if (k === 'm') return 'Mini OSCE paper ' + (+v + 1);
+  if (k === 'o') return M.oldsets[+v].n;
+  if (k === 'oa') return v === 'H' ? 'All old Mini OSCE questions' : 'All old Final questions';
+  if (k === 'oL') return 'Old questions · ' + LEC[+v].t;
   if (k === 'r') return 'Hayat Mini OSCE recalls';
   if (k === 'L') return LEC[+v].t;
   if (k === 'd') return DOC[v].en;
@@ -416,7 +435,7 @@ function catName(cat){
 /* station of a question inside a mini paper / recalls */
 function stationOf(cat, id){
   const [k, v] = cat.split(':');
-  const blocks = k === 'm' ? M.mpapers[+v] : k === 'r' ? M.recalls : null; if (!blocks) return null;
+  const blocks = k === 'm' ? M.mpapers[+v] : k === 'r' ? M.recalls : (k === 'o' && M.oldsets[+v] && M.oldsets[+v].stn) ? M.oldsets[+v].st : null; if (!blocks) return null;
   for (let s = 0; s < blocks.length; s++){ const j = blocks[s].indexOf(id); if (j >= 0) return {s, j, n: blocks[s].length, of: blocks.length, first: blocks[s][0]}; }
   return null;
 }
@@ -455,7 +474,7 @@ const HAY = {};
 function hay(q){ return HAY[q.id] || (HAY[q.id] = [q.id, q.id.replace(/^[A-Z]0*/, '#'), q.ti, q.c, q.q, q.o.join(' '), q.cn, q.sl, q.e.join(' '), q.tk, q.ox.join(' '), LEC[q.L].t, DOC[LEC[q.L].d].en, M.batches[q.b].n].join(' \n ').toLowerCase()); }
 function search(s){
   const toks = s.toLowerCase().split(/\s+/).filter(Boolean); if (!toks.length) return [];
-  return ALL.filter(i => { const h = hay(Q[i]); return toks.every(t => { const m = t.match(/^([fmr])0*(\d+)$/); if (m) return i[0].toLowerCase() === m[1] && +i.slice(1) === +m[2]; return /^\d+$/.test(t) ? (h.includes('#' + t + ' ') || h.includes(t)) : h.includes(t); }); });
+  return POOL().filter(i => { const h = hay(Q[i]); return toks.every(t => { const m = t.match(/^([fmrgh])0*(\d+)$/); if (m) return i[0].toLowerCase() === m[1] && +i.slice(1) === +m[2]; return /^\d+$/.test(t) ? (h.includes('#' + t + ' ') || h.includes(t)) : h.includes(t); }); });
 }
 function markT(text, s){
   const toks = s.toLowerCase().split(/\s+/).filter(t => t.length > 1).map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
@@ -479,13 +498,14 @@ document.addEventListener('toggle', e => { const d = e.target; if (d.dataset && 
 function filterPanel(){
   const c = k => S.fsel[k] || [];
   const chip = (k, v, label, n) => `<button class="chip" data-fk="${k}" data-fv="${esc(v)}" aria-pressed="${c(k).includes(v)}">${label}${n != null ? `<span class="n">${n}</span>` : ''}</button>`;
-  const cnt = (k, v) => ALL.filter(i => qVal(Q[i], k).includes(v)).length;
+  const cnt = (k, v) => ((S.old || S.fsel.old || k === 'k' || (k === 'b' && /^o-/.test(v))) ? ALL : NEWQ).filter(i => qVal(Q[i], k).includes(v)).length;
   const grp = (k, items) => `<div class="fg"><div class="label"><span>${FNAME[k]}</span>${c(k).length ? `<button class="lnk" data-fclear="${k}">clear</button>` : ''}</div><div class="chips">${items}</div></div>`;
   const list = filterIds();
   const anyF = FKEYS.some(k => c(k).length);
   return `<div class="filters">
-    ${grp('k', ['F','M','R'].map(v => chip('k', v, KIND[v], cnt('k', v))).join(''))}
-    ${grp('b', Object.keys(M.batches).map(v => chip('b', v, esc(M.batches[v].n), cnt('b', v))).join(''))}
+    ${grp('k', ['F','M','R','G','H'].map(v => chip('k', v, KIND[v], cnt('k', v))).join(''))}
+    <label class="oldrow"><input type="checkbox" data-act="fold" ${S.fsel.old || S.old ? 'checked' : ''} ${S.old ? 'disabled' : ''}> Include older-batch questions in this set${S.old ? ' (already on for the whole site)' : ''}</label>
+    ${grp('b', Object.keys(M.batches).filter(v => S.old || S.fsel.old || !/^o-/.test(v)).map(v => chip('b', v, esc(M.batches[v].n), cnt('b', v))).join(''))}
     ${grp('d', Object.keys(DOC).map(v => chip('d', v, esc(DOC[v].en), cnt('d', v))).join(''))}
     <details data-k="fL" ${c('L').length || OPEN.fL ? 'open' : ''}><summary class="label" style="cursor:pointer">Lecture${c('L').length ? ' · ' + c('L').length + ' chosen' : ''}</summary><div style="margin-top:8px">${grp('L', LEC.map((l, i) => cnt('L', String(i)) ? chip('L', String(i), esc(l.t), cnt('L', String(i))) : '').join(''))}</div></details>
     <details data-k="fM" ${c('g').length || c('t').length || c('lv').length || OPEN.fM ? 'open' : ''}><summary class="label" style="cursor:pointer">More: QBank group, question type, level</summary><div style="margin-top:8px;display:grid;gap:14px">
@@ -493,7 +513,7 @@ function filterPanel(){
       ${grp('t', Object.keys(TYPES).map(v => chip('t', v, esc(TYPES[v]), cnt('t', v))).join(''))}
       ${grp('lv', ['1','2','3'].map(v => chip('lv', v, 'Level ' + v, cnt('lv', v))).join(''))}
     </div></details>
-    ${grp('tag', [['rep','Repeated'],['cor','Corrected'],['reb','Rebuilt'],['new','Not answered'],['wrong','Got wrong'],['right','Got right'],['flag','Flagged'],['note','With notes']].map(([v, l]) => chip('tag', v, l)).join(''))}
+    ${grp('tag', [['rep','Repeated'],['cor','Corrected'],['reb','Rebuilt'],['del','Possibly deleted'],['new','Not answered'],['wrong','Got wrong'],['right','Got right'],['flag','Flagged'],['note','With notes']].map(([v, l]) => chip('tag', v, l)).join(''))}
     <div class="fsum"><span><b>${list.length}</b> <span class="msg">question${list.length === 1 ? '' : 's'}${anyF ? ' match all the filters you chose' : ' (choose filters above; groups combine with AND, chips inside a group with OR)'}</span></span>
       <span class="row">${anyF ? `<button class="lnk" data-fclear="ALL">Clear all</button>` : ''}<button class="go ghost" data-pdf="f" ${list.length ? '' : 'disabled'}>PDF</button><button class="go" data-act="fgo" ${list.length ? '' : 'disabled'}>Start ${list.length} →</button></span></div>
   </div>`;
@@ -509,12 +529,15 @@ function home(){
     <p>All the committee past papers for OB/GYN, explained and sorted by lecture. Batch Hayat 2026–27.</p></div></header>
   <div class="tipnote">⚠️ Open this site in your browser (Chrome or Safari), not inside WhatsApp or Telegram, so your progress stays saved.</div>
   <div class="stats">
-    <div class="stat"><b>${ALL.length}</b><span>questions</span></div>
+    <div class="stat"><b>${POOL().length}</b><span>questions</span></div>
     <div class="stat"><b>${nF}</b><span>Final</span></div>
     <div class="stat"><b>${nM + nR}</b><span>Mini OSCE</span></div>
     <div class="stat"><b>${answered.length}</b><span>answered</span></div>
     <div class="stat"><b>${acc}</b><span>correct</span></div>
   </div>
+  ${(Date.now() < Date.parse('2026-12-19') && !(() => { try { return localStorage.getItem('obgb-oldnote'); } catch(e){ return 1; } })()) ? `<div class="newnote"><b>New: ${OLDQ.length} older-batch questions</b> (Testbank, Ihsan, Soul and the old Mini OSCE files, with pictures and full explanations). They are off by default, so your sets and progress stay exactly as they were. Turn them on below, or open “Older batches” to solve them alone. <button class="lnk" data-act="hidenote">Hide</button></div>` : ''}
+  <div class="oldbox"><label class="oldrow"><input type="checkbox" data-act="oldall" ${S.old ? 'checked' : ''}> <b>Include older-batch questions</b> <span class="n">${OLDQ.length}</span></label>
+    <p class="why">Older batches' papers that are not in the committee QBank (Testbank, Ihsan, Soul, Harmony, Wateen and the old Mini OSCE files). Off by default, so the bank stays as it is. When on, they are added to every lecture, doctor and filter set. Some topics in them may no longer be taught, and some overlap in idea with the newer questions. Your progress is not affected either way.</p></div>
   <div class="searchbox"><div class="in"><span aria-hidden="true">⌕</span><input id="q" type="text" enterkeyhint="search" placeholder="Search any word or number: HELLP, Bishop, F123, misoprostol…" value="${esc(SQ)}" autocomplete="off" aria-label="Search questions"><button class="x" data-act="sclear" aria-label="Clear search" ${SQ ? '' : 'hidden'}>✕</button></div><div class="sres" id="sres" hidden></div></div>
 
   <section class="sect" id="mini"><h2>Mini OSCE papers</h2>
@@ -527,6 +550,12 @@ function home(){
     ${why('Papers of about 50 questions mixing all topics, with the answer after each question.')}
     <div class="grid">${M.papers.map((p, k) => tile('p:' + k, 'Final paper ' + (k + 1), 'All topics')).join('')}</div>
   </section>
+
+  <section class="sect" id="old"><h2>Older batches</h2>
+      ${why('Papers of older batches that are not in the committee QBank, with full explanations. Solve them here on their own, or turn on “Include older-batch questions” above to mix them into every set.')}
+      <div class="grid">${tile('oa:G', 'All old Final', 'Every older Final question')}${tile('oa:H', 'All old Mini OSCE', 'Every older Mini OSCE question, in stations')}
+      ${(M.oldsets || []).map((o, k) => tile('o:' + k, o.n, esc(o.sub))).join('')}</div>
+    </section>
 
   <section class="sect" id="lectures"><h2>By doctor and lecture</h2>
     ${why('Do a lecture’s questions right after you study it.')}
@@ -557,7 +586,7 @@ function home(){
 
   <section class="sect"><h2>By batch</h2>
     
-    <div class="grid">${Object.keys(M.batches).map(b => tile('b:' + b, M.batches[b].n, M.batches[b].sub)).join('')}</div>
+    <div class="grid">${Object.keys(M.batches).filter(b => !/^o-/.test(b)).map(b => tile('b:' + b, M.batches[b].n, M.batches[b].sub)).join('')}</div>
   </section>
 
   <section class="sect"><h2>Save and move your progress</h2>
@@ -578,6 +607,8 @@ function home(){
       <div><span class="badge b-rep">Repeated ×N</span><span>asked N times</span></div>
       <div><span class="badge b-cor">Corrected</span><span>the old answer was wrong; the question shows why</span></div>
       <div><span class="badge b-reb">Rebuilt</span><span>written again from a student’s memory</span></div>
+      <div><span class="badge b-old">Old Final / Old Mini OSCE</span><span>older-batch papers (off unless you turn them on)</span></div>
+      <div><span class="badge b-del">Possibly deleted</span><span>older-batch question whose topic an AI check did not find in the current doctors’ slides; it may no longer be taught</span></div>
     </div>
     <p><button class="rst" data-reset="ALL">Clear all my answers</button></p>
   </section>`;
@@ -588,15 +619,27 @@ function home(){
 const NOTESVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 1.8l3.2 3.2L5.5 13.7 1.8 14.2l.5-3.7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 const FLAGSVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 15V1.5M3 2h8.5l-2 3.25 2 3.25H3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 function badges(q){
-  let b = `<span class="badge b-k">${KIND[q.k]}</span>`;
+  let b = `<span class="badge b-k${OLDK[q.k] ? ' b-old' : ''}">${KIND[q.k]}</span>`;
   if (q.rp > 1) b += `<span class="badge b-rep" title="Asked ${q.rp} times">Repeated ×${q.rp}</span>`;
   if ((q.f || '').includes('c')) b += '<span class="badge b-cor">Corrected</span>';
   if ((q.f || '').includes('r')) b += '<span class="badge b-reb">Rebuilt</span>';
+  if ((q.f || '').includes('d')) b += '<span class="badge b-del" title="AI check: topic not found in the current doctors\' slides">Possibly deleted</span>';
   return b;
 }
 function sourceBlock(q){
   const l = LEC[q.L], d = DOC[l.d], A = (u, t, cls) => `<a class="srcbtn${cls ? ' ' + cls : ''}" target="_blank" rel="noopener" href="${u}">${t} ↗</a>`;
   const links = [], cited = new Set();
+  if (OLDK[q.k]){
+    (q.s || []).forEach(([f, p]) => { const deck = M.decks[f], dl = LEC[+f.slice(1, 3)]; if (!deck) return; cited.add(deck.u);
+      links.push(A(deck.u, `Slides · ${esc(DOC[dl.d].en)} · ${esc(deck.n)}${p && p.length ? ' · slide' + (p.length > 1 ? 's ' : ' ') + p.join(', ') : ''}`, 'main')); });
+    l.slx.forEach(x => { if (!cited.has(x[0])) links.push(A(x[0], `Slides · ${esc(d.en)} · ${esc(l.t)}`, cited.size ? '' : 'main')); });
+    if (M.ws && M.ws[q.L]) links.push(A(M.ws[q.L], 'Our sheet · ' + esc(l.t)));
+    return `<div class="slide"><span class="label">${q.s && q.s.length ? 'From the slides' : 'Where to read it'}</span>
+      ${q.sl ? HF(q.id, 'w', q.sl, 'div') : ''}
+      <div class="src">Lecture: ${esc(l.t)} · ${esc(d.en)}${q.so ? ' · Source: ' + esc(q.so) : ''}</div>
+      <span class="label" style="margin-top:4px">Take me to the explanation</span>
+      <div class="srclinks">${links.join('')}</div></div>`;
+  }
   (q.s || []).forEach(([f, p]) => { const deck = M.decks[f], dl = LEC[+f.slice(1, 3)]; if (!deck) return; cited.add(deck.u);
     links.push(A(deck.u, `Slides · ${esc(DOC[dl.d].en)} · ${esc(deck.n)}${p && p.length ? ' · slide' + (p.length > 1 ? 's ' : ' ') + p.join(', ') : ''}`, 'main')); });
   l.slx.forEach(x => { if (!cited.has(x[0])) links.push(A(x[0], `Slides · ${esc(d.en)} · ${esc(l.t)}${x[1] ? ': ' + esc(x[1]) : ''}`, cited.size ? '' : 'main')); });
@@ -617,7 +660,7 @@ function feedback(q, picked){
   const id = q.id, ok = picked === q.a;
   const isCor = (q.f || '').includes('c'), isReb = (q.f || '').includes('r');
   const note = isCor ? `<div class="note cor"><div><span class="badge b-cor">Corrected</span></div>
-      <div class="cmp"><span class="label">QBank said</span><s>${LET[q.oa]}. ${esc(q.o[q.oa])}</s><span class="label">Correct</span><span>${LET[q.a]}. ${esc(q.o[q.a])}</span></div>${HF(id, 'n', q.n, 'div')}</div>`
+      <div class="cmp"><span class="label">${OLDK[q.k] ? 'The old file said' : 'QBank said'}</span><s>${LET[q.oa]}. ${esc(q.o[q.oa])}</s><span class="label">Correct</span><span>${LET[q.a]}. ${esc(q.o[q.a])}</span></div>${HF(id, 'n', q.n, 'div')}</div>`
     : q.n ? `<div class="note">${isReb ? '<div><span class="badge b-reb">Rebuilt</span></div>' : ''}${HF(id, 'n', q.n, 'div')}</div>` : '';
   const rset = q.rp > 1 ? D.qs.filter(x => x.rs === q.rs && x.id !== id) : [];
   return `<div class="fb">
@@ -669,6 +712,7 @@ function quiz(){
       <button class="flagbtn" data-act="flag" aria-pressed="${!!S.fl[id]}">${FLAGSVG}${S.fl[id] ? 'Flagged' : 'Flag'}</button></div>
     ${stn ? `<div class="station"><b>Station ${stn.s + 1} of ${stn.of}${view.c === 'r' && q.st ? ' · ' + esc(q.st) : ''}</b><span class="mono">Question ${stn.j + 1} of ${stn.n}</span></div>` : ''}
     ${q.c ? HF(id, 'c', q.c, 'p', 'case') : ''}
+    ${q.im ? `<div class="qimgs">${[].concat(q.im).map(u => `<img class="qimg" src="${esc(u)}" alt="Question picture" loading="lazy">`).join('')}</div>` : ''}
     ${HF(id, 'q', q.q, 'div', 'stem')}
     <div class="opts">${opts}</div>
     ${answered || view.rev ? feedback(q, picked) : `<div class="hint">${exam ? 'Exam mode: tick your answer, then Next. You cannot go back to a question you have passed. Marks and explanations come at the end.' : 'Tick the square to answer. Tap an option’s text to cross it out.'}</div>`}
@@ -771,7 +815,7 @@ function pdfDialog(cat){
 }
 function buildPrint(cat){
   const list = ids(cat), P = document.getElementById('print');
-  const blocks = cat.startsWith('m:') ? M.mpapers[+cat.split(':')[1]] : cat === 'r' ? M.recalls : null;
+  const blocks = cat.startsWith('m:') ? M.mpapers[+cat.split(':')[1]] : cat === 'r' ? M.recalls : (cat.startsWith('o:') && M.oldsets[+cat.split(':')[1]].stn) ? M.oldsets[+cat.split(':')[1]].st : null;
   const stnStart = {}; if (blocks) blocks.forEach((b, s) => stnStart[b[0]] = s + 1);
   let lastCase = '';
   const imgs = q => [].concat(q.im || []).map(u => `<img class="pimg" src="${esc(u)}" alt="">`).join('');
@@ -932,7 +976,7 @@ document.addEventListener('pointerdown', e => { if (!bar.hidden && !e.target.clo
 function route(){
   const h = decodeURIComponent((location.hash || '').slice(1)); if (!h) return false;
   if (/^(mini|final|lectures)$/.test(h)){ if (view.name !== 'home') go({name:'home'}); setTimeout(() => { const el = document.getElementById(h); if (el) el.scrollIntoView({block:'start'}); }, 30); return true; }
-  const ok = /^(L:\d+|d:[a-z]+|m:\d+|p:\d+|b:[a-z]+|r|rep)$/.test(h) && ids(h).length;
+  const ok = /^(L:\d+|d:[a-z]+|m:\d+|p:\d+|b:[a-z0-9-]+|r|rep|o:\d+|oa:[GH]|oL:\d+)$/.test(h) && ids(h).length;
   if (ok){ open(h); return true; }
   return false;
 }
@@ -940,13 +984,19 @@ window.addEventListener('hashchange', route);
 window.addEventListener('popstate', () => { if (go._skip){ go._skip = 0; return; } if (view.name === 'quiz'){ go._pop = 1; go({name:'home'}); go._pop = 0; } });
 const _go = go;
 go = function(v){ if (v.name === 'home' && /^#(L|d|m|p|b):|^#r$|^#rep$/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); _go(v); };
+document.addEventListener('click', e => { const b = e.target; if (b && b.dataset && b.dataset.act === 'hidenote'){ try { localStorage.setItem('obgb-oldnote', '1'); } catch(x){} const n = document.querySelector('.newnote'); if (n) n.remove(); } });
+document.addEventListener('change', e => {
+  const b = e.target; if (!b || !b.dataset) return;
+  if (b.dataset.act === 'oldall'){ S.old = b.checked; save(); const y = window.scrollY; home(); window.scrollTo({top: y}); }
+  else if (b.dataset.act === 'fold'){ S.fsel.old = b.checked; save(); const y = window.scrollY; home(); window.scrollTo({top: y}); }
+});
 render();
 route();
 };
 </script>
 <script>
 (function(){
-  var N = 7, V = '4', done = 0, failed = 0, slow, bar = document.getElementById('bbar'), msg = document.getElementById('bmsg');
+  var N = 11, V = '5', done = 0, failed = 0, slow, bar = document.getElementById('bbar'), msg = document.getElementById('bmsg');
   window.__DP = window.__DP || [];
   function step(){ bar.style.width = Math.max(4, Math.round(100 * done / N)) + '%'; }
   function finish(){ clearTimeout(slow); for (var k = 0; k < N; k++) if (typeof window.__DP[k] !== 'string') return fail(); bar.style.width = '100%'; setTimeout(window.__start, 30); }
