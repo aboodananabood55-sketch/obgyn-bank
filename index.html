@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script>(function(){try{var t=localStorage.getItem('obg-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OB/GYN QBank · Hayat</title>
 <meta name="description" content="OB/GYN past papers (committee QBank, Final and Mini OSCE) with checked answers, explanations and the slide page for each question.">
@@ -30,6 +30,11 @@
   --acc:#7FC2BA; --acc-ink:#0C1F1D; --acc-soft:#1C302D; --rose:#E59AAA; --rose-soft:#3A2228;
   --amber:#E3AA5C; --amber-soft:#382A15; --ok:#5CC88A; --ok-soft:#163323; --bad:#F08A76; --bad-soft:#3D211B;
   --h1:rgba(250,204,21,.38);--h2:rgba(74,222,128,.32);--h3:rgba(96,165,250,.38);--h4:rgba(244,114,182,.36); color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#121614; --surface:#1A201D; --sunk:#151A17; --ink:#E5EAE7; --muted:#9BA7A1; --line:#2B3430;
+  --acc:#7FC2BA; --acc-ink:#0C1F1D; --acc-soft:#1C302D; --rose:#E59AAA; --rose-soft:#3A2228;
+  --amber:#E3AA5C; --amber-soft:#382A15; --ok:#5CC88A; --ok-soft:#163323; --bad:#F08A76; --bad-soft:#3D211B;
+  --h1:rgba(250,204,21,.38);--h2:rgba(74,222,128,.32);--h3:rgba(96,165,250,.38);--h4:rgba(244,114,182,.36); color-scheme:dark;}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{background:var(--bg);margin:0}
@@ -287,6 +292,9 @@ mark.h1{background:var(--h1)} mark.h2{background:var(--h2)} mark.h3{background:v
   .newnote{margin:14px 0;padding:12px 14px;border-radius:12px;background:var(--ok-soft);border:1px solid var(--ok);line-height:1.5;color:var(--ink)}
   .newnote b{color:var(--ok)}
   .newnote .lnk{color:var(--muted)}
+.hero{position:relative}#thm{position:absolute;top:2px;inset-inline-end:0;font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}
+@media screen{:root[data-theme="dark"] .tipnote{background:#2e2616;border-color:#5a4720;color:#ecd9b4}}
+@media screen and (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tipnote{background:#2e2616;border-color:#5a4720;color:#ecd9b4}}
 </style>
 </head>
 <body>
@@ -528,7 +536,7 @@ function home(){
   const ncor = ALL.filter(i => (Q[i].f || '').includes('c')).length;
   app.innerHTML = `
   <header class="hero"><div class="mark" aria-hidden="true"></div><div><h1>OB/GYN QBank</h1>
-    <p>All the committee past papers for OB/GYN, explained and sorted by lecture. Batch Hayat 2026–27.</p></div></header>
+    <p>All the committee past papers for OB/GYN, explained and sorted by lecture. Batch Hayat 2026–27.</p></div><button id="thm" title="Theme: ${window.thmLabel?thmLabel():'System'}"><span class="ti">${window.thmIcon?thmIcon():'🖥️'}</span> <span class="tl">${window.thmLabel?thmLabel():'System'}</span></button></header>
   <div class="tipnote">⚠️ Open this site in your browser (Chrome or Safari), not inside WhatsApp or Telegram, so your progress stays saved.</div>
   <div class="stats">
     <div class="stat"><b>${POOL().length}</b><span>questions</span></div>
@@ -1010,5 +1018,5 @@ route();
     document.body.appendChild(sc); }
 })();
 </script>
-</body>
+<script>(function(){var K='obg-theme',O=['system','light','dark'],I={system:'🖥️',light:'☀️',dark:'🌙'},L={system:'System',light:'Light',dark:'Dark',title:'Theme'};function g(){try{var t=localStorage.getItem(K);return t==='light'||t==='dark'?t:'system'}catch(e){return 'system'}}function s(t){var r=document.documentElement;if(t==='system'){r.removeAttribute('data-theme');try{localStorage.removeItem(K)}catch(e){}}else{r.setAttribute('data-theme',t);try{localStorage.setItem(K,t)}catch(e){}}u()}function u(){var b=document.getElementById('thm');if(!b)return;var t=g(),i=b.querySelector('.ti'),l=b.querySelector('.tl');if(i)i.textContent=I[t];if(l)l.textContent=L[t];b.title=L.title+': '+L[t];b.setAttribute('aria-label',b.title)}window.thmIcon=function(){return I[g()]};window.thmLabel=function(){return L[g()]};document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#thm');if(b){e.preventDefault();s(O[(O.indexOf(g())+1)%3])}});if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',u);else u()})()</script></body>
 </html>
