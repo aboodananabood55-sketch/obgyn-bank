@@ -292,7 +292,8 @@ mark.h1{background:var(--h1)} mark.h2{background:var(--h2)} mark.h3{background:v
   .newnote{margin:14px 0;padding:12px 14px;border-radius:12px;background:var(--ok-soft);border:1px solid var(--ok);line-height:1.5;color:var(--ink)}
   .newnote b{color:var(--ok)}
   .newnote .lnk{color:var(--muted)}
-.hero{position:relative}#thm{position:absolute;top:2px;inset-inline-end:0;font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}
+.hero{position:relative}.hbtn{position:absolute;top:2px;inset-inline-end:0;display:flex;gap:8px}#acct,#thm{min-height:34px;font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}#acct{font-weight:600;border-color:var(--acc);color:var(--acc)}#acct.in{background:var(--acc-soft)}.dlg .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.dlg p{margin:0}
+@media(max-width:640px){.hero{padding-top:48px}}
 @media screen{:root[data-theme="dark"] .tipnote{background:#2e2616;border-color:#5a4720;color:#ecd9b4}}
 @media screen and (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tipnote{background:#2e2616;border-color:#5a4720;color:#ecd9b4}}
 </style>
@@ -322,9 +323,15 @@ let S = blank();
 try { const raw = localStorage.getItem(KEY); if (raw){ const x = JSON.parse(raw); if (x && x.v === 1) S = Object.assign(blank(), x); } } catch(e) {}
 function migXP(){ try { let ch = 0; Object.keys(S.xp || {}).forEach(c => { const a = S.a[c] || {}; Object.keys(a).forEach(i => { if (!S.last[i]){ S.last[i] = [a[i], (S.xp[c] && S.xp[c].done) || Date.now()]; ch = 1; } }); }); if (Object.keys(S.xp || {}).length){ S.xp = {}; ch = 1; } if (ch) localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
 migXP();
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} window.dispatchEvent(new Event('obgb-save')); }
+/* draw again after another tab or device changed something, but never while the student is typing or selecting */
+let rdT = null;
+function redraw(){ clearTimeout(rdT); const a = document.activeElement, sel = window.getSelection();
+  if (typeof render !== 'function') return;
+  if ((a && /^(TEXTAREA|INPUT)$/.test(a.tagName) && app.contains(a) && a.type !== 'checkbox') || (sel && !sel.isCollapsed) || armed){ rdT = setTimeout(redraw, 1500); return; }
+  const y = window.scrollY; render(); window.scrollTo({top: y}); }
 /* another tab saved: take its state so neither tab overwrites the other */
-window.addEventListener('storage', e => { if (e.key !== KEY || !e.newValue) return; try { const x = JSON.parse(e.newValue); if (x && x.v === 1){ S = Object.assign(blank(), x); const y = window.scrollY; if (typeof render === 'function'){ render(); window.scrollTo({top: y}); } } } catch(err) {} });
+window.addEventListener('storage', e => { if (e.key !== KEY || !e.newValue) return; try { const x = JSON.parse(e.newValue); if (x && x.v === 1){ S = Object.assign(blank(), x); redraw(); } } catch(err) {} });
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const DOC = M.docs, LEC = M.lectures, GRP = M.groups;
 const docOf = id => LEC[Q[id].L] ? LEC[Q[id].L].d : null;
@@ -536,7 +543,7 @@ function home(){
   const ncor = ALL.filter(i => (Q[i].f || '').includes('c')).length;
   app.innerHTML = `
   <header class="hero"><div class="mark" aria-hidden="true"></div><div><h1>OB/GYN QBank</h1>
-    <p>All the committee past papers for OB/GYN, explained and sorted by lecture. Batch Hayat 2026–27.</p></div><button id="thm" title="Theme: ${window.thmLabel?thmLabel():'System'}"><span class="ti">${window.thmIcon?thmIcon():'🖥️'}</span> <span class="tl">${window.thmLabel?thmLabel():'System'}</span></button></header>
+    <p>All the committee past papers for OB/GYN, explained and sorted by lecture. Batch Hayat 2026–27.</p></div><div class="hbtn"><button id="acct" data-acct>Sign in</button><button id="thm" title="Theme: ${window.thmLabel?thmLabel():'System'}"><span class="ti">${window.thmIcon?thmIcon():'🖥️'}</span> <span class="tl">${window.thmLabel?thmLabel():'System'}</span></button></div></header>
   <div class="tipnote">⚠️ Open this site in your browser (Chrome or Safari), not inside WhatsApp or Telegram, so your progress stays saved.</div>
   <div class="stats">
     <div class="stat"><b>${POOL().length}</b><span>questions</span></div>
@@ -600,8 +607,10 @@ function home(){
   </section>
 
   <section class="sect"><h2>Save and move your progress</h2>
-    ${why('Your progress is saved on this device. To move it to another device, download the file or copy the code and load it there.')}
+    ${why('Your progress is saved on this device. Sign in to have it on your phone, tablet and laptop by itself.')}
     <div class="transfer">
+      <div class="row"><button class="go" data-acct>Sign in with Google</button><span class="msg ok" id="acctmsg"></span></div>
+      <p class="why" style="margin:0">Without an account: download the file or copy the code, and load it on the other device.</p>
       <div class="row"><button class="btn small" data-act="dlprog">Download progress file</button><button class="btn small" data-act="ulprog">Load a progress file</button><input type="file" id="ulfile" accept=".json,application/json" hidden></div>
       <div class="row"><button class="btn small" data-act="mkcode">Copy progress code</button><span class="msg" id="codemsg"></span></div>
       <textarea id="codeout" readonly hidden aria-label="Your progress code"></textarea>
@@ -1002,6 +1011,8 @@ document.addEventListener('change', e => {
 });
 render();
 route();
+window.QB = {get S(){ try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 1 && x.a && x.last && JSON.stringify(x) !== JSON.stringify(S)) S = Object.assign(blank(), x); } catch(e) {} return S; }, take(x){ S = Object.assign(blank(), x); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} redraw(); }, view: () => view, toast};
+{ const c = document.createElement('script'); c.src = 'cloud.js?v=1'; document.body.appendChild(c); }
 };
 </script>
 <script>
