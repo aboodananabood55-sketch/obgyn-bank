@@ -296,6 +296,7 @@ mark.h1{background:var(--h1)} mark.h2{background:var(--h2)} mark.h3{background:v
 @media(max-width:640px){.hero{padding-top:48px}}
 @media screen{:root[data-theme="dark"] .tipnote{background:#2e2616;border-color:#5a4720;color:#ecd9b4}}
 @media screen and (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tipnote{background:#2e2616;border-color:#5a4720;color:#ecd9b4}}
+.lec small{display:block;font-size:.84em;font-weight:400;color:var(--muted,inherit);opacity:.8;margin-top:2px}
 </style>
 </head>
 <body>
@@ -390,6 +391,12 @@ function setHL(id, parts, c){
   save();
 }
 
+/* ---------- by complaint ---------- */
+/* The same 40 complaints, ids and groups as the study site. Each row: id, name, her words, question ids (kind + numbers). A question can be in more than one complaint; about 170 fit none. Made by cxbuild.js: do not edit by hand. */
+/*CX>*/const CXG = [["Early pregnancy",[["early","Pain or bleeding in early pregnancy","\"I am pregnant and I have pain or bleeding\"","F42,58,104,126,129,159,165,229,248,249,252,282,302,307,315,316,347,350,355,356,379,391,429,463,468,492,517,527 G7,11,20,47,50,63,88,97,100,101,128,157,160,161,172,222,259,263,264,266,268,269,271,272,282,283,290,291,292,293,294,295,306,311,314,322,323,343,352,353,354,355,356,357,358,359,360,493,506,527,528,613,651,681,696,715,716,725,729,751,752 H44,45,123,124,145,154,172,173,183,184,188,203 M10,11,12,13,23,24,25,26,27,30"],["vomit","Vomiting in pregnancy","\"I am pregnant and I cannot stop vomiting\"","F20,78,86,192,275,291,292,294,368,528 G12,212,220,227,228,236,239,749 H85,86 M67,68,69,70"],["booking","The first antenatal visit","\"I am pregnant, this is my first visit\"","F21,24,25,43,71,72,81,106,109,112,125,144,145,183,208,213,237,240,273,318,348,439,440,460,476,507,534 G52,79,95,103,141,162,165,175,213,217,234,302,303,304,307,308,312,313,336,339,345,714,721,738 H120,135,146,155,195,202"],["normal","Normal or not?","\"Is this normal in pregnancy?\"","F18,21,108,137,143,155,158,186,191,206,244,259,268,313,335,383,489,509 G23,56,93,104,118,168,169,182,184,185,190,199,202,204,205,211,215,223,224,231,690,705,713,740,741,748 H178 M66"],["rash","Contact with a rash in pregnancy","\"I am pregnant and I was near someone with a rash\"","F73,183,326,393,462 G77,99,121,262,727 H157,158"],["rhneg","Rhesus-negative mother","\"My blood group is negative\"","F38,124,160,252,322,399,405,443,444,445,473,517 G1,28,119,161,260,281,310,325,346,347,348,349,383,730,735 H98,124,186 R6"],["twins","Twins","\"I am having twins\"","F66,161,254,274,330,352,398,523,535 G126,149,176,267,270,326,328,333,334,340,484 H83,84,113,119,133,205 M41,42,43,44,45"]]],["Later pregnancy",[["late","Bleeding in late pregnancy","\"I am pregnant and I am bleeding\" (after 24 weeks)","F16,95,115,127,167,184,219,245,247,253,255,285,333,412,482,521 G2,83,122,153,207,287,361,362,364,365,372,375,380,381,382,385,400,485,718 H77,78,79,80,112,204,206,207,208 M20,21,29 R5,6"],["bp","High blood pressure in pregnancy","\"They told me my blood pressure is high\"","F45,47,48,65,69,80,87,89,94,98,99,128,131,170,184,199,204,207,298,337,349,351,357,408,411,437,452,487,513,539 G24,53,98,112,174,187,219,241,242,244,245,246,247,250,252,256,257,258,273,289,342,367,742,744 H50,51,52,77,114,138,211 M14,37,38,39,40,51,52,53,54,55"],["fit","A seizure in pregnancy","\"She is having a seizure\"","F47,48,87,94,99,204,241,337,349,360,363,411,452,487,539,541 G112,166,174,192,237,256,273,289,367 H114,138,185,211 M14,40,52,55"],["itch","Itching in pregnancy","\"I am pregnant and I itch all over\"","F62,218,294,296,437,472,498 G89,188,206,214,232,236 M46,47,48,49,50,75"],["urine","Burning urine in pregnancy","\"I am pregnant and it burns when I pass urine\"","F79 G466,599"],["breath","Breathlessness in pregnancy","\"I am pregnant and I cannot breathe well\"","F67,122,142,174,324,395,442 G3,106,109,127,155,183,195,200,225,226,374,378,689,745 M73,74"],["leg","A swollen leg in pregnancy","\"My leg is swollen and it hurts\"","F142,194,200,211,228,230,446,505 G30,106,123,191,194,200,201,226,233,675,692 H90,91,147"],["sugar","High sugar in pregnancy","\"They told me that my sugar is high\"","F43,64,108,205,222,231,259,300,328,334,369,387,439,458,460,494 G27,45,55,130,178,240,243,248,249,251,253,254,255 H53,54,155,161 R16,17,18"],["moves","Fewer movements","\"My baby is moving less\"","F84,110,150,162,286,311,341,466 G296,309,317,320,330 H92,118,151,196,200 M9"],["small","Small for dates","\"The uterus is smaller than her weeks\"","F44,60,151,233,246,272,311,362,364,365,402,522 G66,70,177,208,297,298,316,319,329,351,701,702,704 H159"],["noheart","No heartbeat","\"I do not find his heartbeat\"","F406 G451 H197,198"]]],["Labour and birth",[["labour","Am I in labour?","\"I have pains. Am I in labour?\"","F11,12,13,14,49,55,76,91,92,95,110,119,130,134,138,141,148,150,162,181,190,197,202,203,212,232,238,242,271,280,283,286,381,390,431,433,438,459,465,466,479,496,510,514,515,521,530,531 G5,8,13,22,25,29,33,40,49,65,71,74,76,86,92,102,107,110,113,114,153,173,180,203,221,299,300,301,309,317,332,337,338,341,344,363,371,373,395,396,398,399,400,401,403,404,405,407,408,409,410,412,413,414,415,420,423,424,425,426,427,428,429,430,431,433,434,435,436,438,440,442,443,444,445,446,447,448,449,450,452,453,454,455,456,458,459,460,461,719,724,737,739,753 H55,56,57,58,59,60,61,62,63,64,65,66,92,93,94,95,104,105,112,129,132,136,137,149,150,151,164,165,167,168,169,180,193,194,201 M1,2,3,4,5,6,8,9"],["water","The water broke","\"My water broke\"","F17,46,52,75,281,289,332,483,484,518 G60,138,286,370,386,387,389,390,391,691,702 H69,70,71,72,73,125,170,171,187 M61,62,63,64,65"],["preterm","Contractions before 37 weeks","\"I have contractions, and it is too early\"","F53,96,114,253,266,320,332,457,530 G6,82,85,91,170,268,293,365,375,388,389,390,391,402,413,417,441,725 H67,68,74,191,192,203 M64 R21,22,23"],["overdue","Past the date","\"My date has passed, and nothing happens\"","F59,68,123,171,172,301,341,342,348,358,373,427,432,507,536 G16,61,125,129,285,392,393,394,406,411,416,418,419,421,422,439,754 H75,76,106,127,162,181,182 M7"]]],["After the birth",[["postbleed","Bleeding after birth","\"She gave birth and she is bleeding\"","F107,111,193,201,217,310,353,367,404,431,432,436,468,491,495,501,537 G13,26,37,145,197,198,274,275,276,277,279,366,368,369,376,377,379,384,407,467,468,482,662,678,739 H81,82,160,166,209,210 M22,28 R7,8,9,10"],["fever","Fever after birth","\"She gave birth and she has fever\"","F121,173,189,308,426 G10,90,350,463,474,478 M22"],["mood","Low mood after birth","\"I cry all the time since the birth\"","F61,153,164,336,338,339,532 G470,472,477,479"],["breast","Breast pain after birth","\"My breast hurts, and I breastfeed\"","F147 G31,465,471,475,481"]]],["Periods and bleeding",[["heavy","Heavy or irregular bleeding","\"My bleeding is not normal\"","F32,57,77,85,117,118,154,177,185,198,239,276,278,279,340,380,396,434,441,447,478,481 G42,44,68,81,117,124,144,152,154,156,167,179,547,550,553,554,556,557,559,606,607,608,609,610,611,655,671,679,734,736,746 H24,46,47,108,109,126,141,144,148 M71,79,80"],["noperiod","No period","\"I have no period\"","F30,32,117,152,178,290,309,314,343,344,380,417,449,451,470,520,524,526 G34,35,38,57,67,111,134,137,150,158,467,512,513,514,517,519,529,537,539,540,542,564,568,680,684,703,723,750 H5,6,7,29,31,32,81,100,110,111 M77 R1,2,3,4"],["pain","Painful periods and chronic pelvic pain","\"My periods are painful\"","F4,9,10,40,57,85,132,169,225,227,256,305,317,340,372,403,430,435,477,497,512 G42,44,80,84,131,167,464,546,549,558,663,667,683,736 H33,34,142,144 M76,79,81"],["postcoital","Bleeding after intercourse","\"I bleed after intercourse\"","F27,102,139,196,226,295,375,388,410,469,506 G108,146,171,614,635,640,652,653,654,656,657,685,693,710,712 H48,49,99,156,189"],["pmb","Bleeding after the menopause","\"I bled after my periods had stopped\"","F36,39,82,166,182,319,401,413,448,450,488,500 G18,39,51,96,509,574,576,615,618,620,622,625,646,658,659,697"]]],["Other gynaecology",[["conceive","Difficulty conceiving","\"We cannot have a baby\"","F19,26,93,100,116,163,210,236,309,346,354,378,429,490,504,520 G15,35,62,73,111,120,134,150,151,159,531,532,533,534,535,536,537,538,539,540,541,543,544,545,551,564,565,566,708,755 H31,35,36,37,39,40,109,139 M78"],["method","Asking for contraception","\"I do not want to be pregnant now\"","F63,187,215,261,264,269,297,360,389,400,420,423,540 G36,72,355,486,487,488,489,490,491,492,494,495,496,497,498,499,500,501,502,503,504,505,506,507,508,510,694,695,751,752 H18,19,20,21,24,25,26,27,28,97,174,175,176,177,185 R11,12,13,14,15"],["sudden","Sudden pelvic pain","\"The pain came suddenly\"","F146,175,221,303,304,321,347 G94,682 H43,97,131,134,154,190 M34"],["cyst","A cyst on the ovary","\"They found a cyst on my ovary\"","F33,37,83,113,135,149,223,270,284,303,304,331,409,414,453,455,486,502,529,533 G9,48,87,94,136,216,230,284,616,617,619,621,623,626,627,628,629,631,632,634,637,638,641,642,643,644,645,647,648,649,650,682,686,709 H41,42,43,128,131,134,190 M32,33,34,35,36,76"],["discharge","Vaginal discharge","\"I have a discharge\"","F51,54,56,74,146,175,176,221,321,323,361,394,416,419,425,474,516,538 G14,59,135,140,164,209,660,664,665,668,669,672,673,707,711 H199"],["ulcer","Genital ulcer or lumps","\"I found a sore, or lumps, down there\"","F34,140,392 G14,99,116,432 H152,153"],["vulva","Itching or a lump of the vulva","\"It itches down there\"","F35,54,97,235,257,323,361,499 G115,139,624,630,636,639,711,717 H199"],["leak","Leaking urine","\"I leak urine\"","F3,5,6,7,8,156,157,179,180,209,220,258,299,327,329,366,384,385,407,421,422,428,456,519,525 G21,147,581,583,588,590,591,592,595,596,602,603,605,687,698,699,722,732 H16,17,102,103 M15,16,17,18,19,31,57,58,59,72"],["lump","A bulge or heaviness in the vagina","\"Something is coming down\"","F1,2,120,168,382,467,475,485 G4,75,142,181,581,582,584,585,586,587,589,593,594,597,598,600,601,604,661,688,731,733 H8,9,10,11,12,13,14,15,121,122,130,163 M56,60 R19,20"]]]];/*<CX*/
+const CX = {}, QCX = {};
+CXG.forEach(([g, l]) => l.forEach(([k, n, w, t]) => { const set = t.split(' ').flatMap(p => p.slice(1).split(',').map(x => p[0] + x.padStart({F:3, G:4, H:4, M:2, R:2}[p[0]], '0'))); CX[k] = {n, w, g, q: new Set(set)}; set.forEach(i => (QCX[i] = QCX[i] || []).push(k)); }));
+
 /* ---------- sets ---------- */
 function repeatedIds(){
   const g = {};
@@ -402,13 +409,14 @@ const live = {
   flag: () => ALL.filter(i => S.fl[i]),
   notes: () => ALL.filter(i => hasNote(i)),
 };
-const FKEYS = ['k','b','d','L','g','t','lv','tag'];
-const FNAME = {k:'Exam', b:'Batch', d:'Doctor', L:'Lecture', g:'QBank group', t:'Question type', lv:'Level', tag:'Tags'};
+const FKEYS = ['k','b','d','L','cx','g','t','lv','tag'];
+const FNAME = {k:'Exam', b:'Batch', d:'Doctor', L:'Lecture', cx:'Complaint', g:'QBank group', t:'Question type', lv:'Level', tag:'Tags'};
 function qVal(q, k){
   if (k === 'k') return [q.k];
   if (k === 'b') return [q.b];
   if (k === 'd') return [LEC[q.L].d];
   if (k === 'L') return [String(q.L)];
+  if (k === 'cx') return QCX[q.id] || [];
   if (k === 'g') return q.g == null ? [] : [String(q.g)];
   if (k === 't') return q.ty;
   if (k === 'lv') return q.lv ? [String(q.lv)] : [];
@@ -427,6 +435,7 @@ function ids(cat){
   if (k === 'm') return (M.mpapers[+v] || []).flat();
   if (k === 'r') return M.recalls.flat();
   if (k === 'L') return POOL().filter(i => Q[i].L === +v);
+  if (k === 'c') return CX[v] ? POOL().filter(i => CX[v].q.has(i)) : [];
   if (k === 'd') return POOL().filter(i => LEC[Q[i].L].d === v);
   if (k === 'o') return M.oldsets[+v] ? M.oldsets[+v].st.flat() : [];
   if (k === 'oa') return v === 'H' ? OLDQ.filter(i => Q[i].k === 'H') : OLDQ.filter(i => Q[i].k === 'G');
@@ -445,6 +454,7 @@ function catName(cat){
   if (k === 'oL') return 'Old questions · ' + LEC[+v].t;
   if (k === 'r') return 'Hayat Mini OSCE recalls';
   if (k === 'L') return LEC[+v].t;
+  if (k === 'c') return CX[v] ? CX[v].n : 'Complaint';
   if (k === 'd') return DOC[v].en;
   if (k === 'b') return M.batches[v].n + ' batch';
   return {rep:'Repeated questions', mis:'My mistakes', cor:'Answered correctly', flag:'Flagged', retry:'Missed questions', notes:'My notes', f:'Custom set', s:'Search results'}[k] || 'Questions';
@@ -525,6 +535,7 @@ function filterPanel(){
     ${grp('b', Object.keys(M.batches).filter(v => S.old || S.fsel.old || !/^o-/.test(v)).map(v => chip('b', v, esc(M.batches[v].n), cnt('b', v))).join(''))}
     ${grp('d', Object.keys(DOC).map(v => chip('d', v, esc(DOC[v].en), cnt('d', v))).join(''))}
     <details data-k="fL" ${c('L').length || OPEN.fL ? 'open' : ''}><summary class="label" style="cursor:pointer">Lecture${c('L').length ? ' · ' + c('L').length + ' chosen' : ''}</summary><div style="margin-top:8px">${grp('L', LEC.map((l, i) => cnt('L', String(i)) ? chip('L', String(i), esc(l.t), cnt('L', String(i))) : '').join(''))}</div></details>
+    <details data-k="fC" ${c('cx').length || OPEN.fC ? 'open' : ''}><summary class="label" style="cursor:pointer">Complaint${c('cx').length ? ' · ' + c('cx').length + ' chosen' : ''}</summary><div style="margin-top:8px;display:grid;gap:12px">${c('cx').length ? `<div><button class="lnk" data-fclear="cx">clear</button></div>` : ''}${CXG.map(([g, l]) => `<div class="fg"><div class="label"><span>${g}</span></div><div class="chips">${l.map(([k, n]) => cnt('cx', k) ? chip('cx', k, esc(n), cnt('cx', k)) : '').join('')}</div></div>`).join('')}</div></details>
     <details data-k="fM" ${c('g').length || c('t').length || c('lv').length || OPEN.fM ? 'open' : ''}><summary class="label" style="cursor:pointer">More: QBank group, question type, level</summary><div style="margin-top:8px;display:grid;gap:14px">
       ${grp('g', GRP.map((g, i) => chip('g', String(i), esc(g), cnt('g', String(i)))).join(''))}
       ${grp('t', Object.keys(TYPES).map(v => chip('t', v, esc(TYPES[v]), cnt('t', v))).join(''))}
@@ -543,7 +554,7 @@ function home(){
   const ncor = ALL.filter(i => (Q[i].f || '').includes('c')).length;
   app.innerHTML = `
   <header class="hero"><div class="mark" aria-hidden="true"></div><div><h1>OB/GYN QBank</h1>
-    <p>All the committee past papers for OB/GYN, explained and sorted by lecture. Batch Hayat 2026–27.</p></div><div class="hbtn"><button id="acct" data-acct>Sign in</button><button id="thm" title="Theme: ${window.thmLabel?thmLabel():'System'}"><span class="ti">${window.thmIcon?thmIcon():'🖥️'}</span> <span class="tl">${window.thmLabel?thmLabel():'System'}</span></button></div></header>
+    <p>All the committee past papers for OB/GYN, explained and sorted by lecture and by complaint. Batch Hayat 2026–27.</p></div><div class="hbtn"><button id="acct" data-acct>Sign in</button><button id="thm" title="Theme: ${window.thmLabel?thmLabel():'System'}"><span class="ti">${window.thmIcon?thmIcon():'🖥️'}</span> <span class="tl">${window.thmLabel?thmLabel():'System'}</span></button></div></header>
   <div class="tipnote">⚠️ Open this site in your browser (Chrome or Safari), not inside WhatsApp or Telegram, so your progress stays saved.</div>
   <div class="stats">
     <div class="stat"><b>${POOL().length}</b><span>questions</span></div>
@@ -580,6 +591,13 @@ function home(){
       return `<details class="doc" data-k="d${d}" ${OPEN['d' + d] ? 'open' : ''}><summary><div><h3>${esc(DOC[d].en)}</h3><div class="s">${ls.length} lectures · ${dl.length} questions${t.done ? ' · ' + t.done + ' done' : ''}</div></div><span class="label">▾</span></summary>
         <div class="lecs">${ls.map(([l, i]) => { const li = ids('L:' + i), tt = tally('L:' + i, li); return `<button class="lec" data-open="L:${i}"><span>${esc(l.t)}</span><span class="n">${tt.done ? tt.done + '/' : ''}${li.length} Q</span>${tt.done ? `<div class="bar"><i class="ok" style="width:${100 * tt.ok / li.length}%"></i><i class="bad" style="width:${100 * (tt.done - tt.ok) / li.length}%"></i></div>` : ''}</button>`; }).join('')}
         <div class="lec" style="cursor:default"><span class="row"><button class="go" style="white-space:normal;text-align:start" data-open="d:${d}">All of ${esc(DOC[d].en)} (${dl.length}) →</button>${pdfBtn('d:' + d)}</span></div></div></details>`; }).join('')}</div>
+  </section>
+
+  <section class="sect" id="complaints"><h2>By complaint</h2>
+    ${why('What she says when she comes to you, as on the study site. A question can be in more than one complaint.')}
+    <div class="docs">${CXG.map(([g, l], gi) => { const ls = l.filter(([k]) => ids('c:' + k).length), all = new Set(ls.flatMap(([k]) => ids('c:' + k)));
+      return `<details class="doc" data-k="x${gi}" ${OPEN['x' + gi] ? 'open' : ''}><summary><div><h3>${g}</h3><div class="s">${ls.length} complaints · ${all.size} questions</div></div><span class="label">▾</span></summary>
+        <div class="lecs">${ls.map(([k, n, w]) => { const li = ids('c:' + k), tt = tally('c:' + k, li); return `<button class="lec" data-open="c:${k}"><span>${esc(n)}<small>${esc(w)}</small></span><span class="n">${tt.done ? tt.done + '/' : ''}${li.length} Q</span>${tt.done ? `<div class="bar"><i class="ok" style="width:${100 * tt.ok / li.length}%"></i><i class="bad" style="width:${100 * (tt.done - tt.ok) / li.length}%"></i></div>` : ''}</button>`; }).join('')}</div></details>`; }).join('')}</div>
   </section>
 
   <section class="sect"><h2>Build your own set</h2>
@@ -716,7 +734,7 @@ function quiz(){
   }).join('');
   const lockedBack = exam;
   const pal = view.pal ? `<div class="palette"><span class="label">${exam ? 'Exam mode: answer in order; the overview is view-only' : 'Jump to a question'}</span><div class="g">${list.map((x, k) => { const s = exam ? ((S.a[view.c] || {})[x] !== undefined ? 'don' : '') : st(view.c, x); return `<button class="${s} ${k === view.i ? 'cur' : ''} ${S.fl[x] ? 'fl' : ''} ${hasNote(x) ? 'nt' : ''}" data-jump="${k}" ${exam && k !== view.i ? 'disabled' : ''} aria-label="Question ${k + 1}">${k + 1}</button>`; }).join('')}</div></div>` : '';
-  const showMeta = answered || view.rev || !/^[pm]:|^r$|^f$|^s$|^rep$|^mis$|^cor$/.test(view.c);
+  const showMeta = answered || view.rev || !/^[pmc]:|^r$|^f$|^s$|^rep$|^mis$|^cor$/.test(view.c);
   app.innerHTML = `
   <div class="topbar"><div class="rw">
     <button class="iconbtn" data-act="home">← Home</button>
@@ -790,7 +808,7 @@ function open(cat){
   }
   if (cat === 'notes'){ go({name:'quiz', c:cat, i:0}); return; }
   const first = list.findIndex(i => ans(cat, i) === undefined);
-  go({name:'quiz', c:cat, i: first === -1 ? (/^(p|L|d|b|r|m|rep)\b/.test(cat) ? list.length : 0) : first});
+  go({name:'quiz', c:cat, i: first === -1 ? (/^(p|L|d|b|c|r|m|rep)\b/.test(cat) ? list.length : 0) : first});
 }
 function pick(k){
   const list = ids(view.c), id = list[view.i];
@@ -994,15 +1012,15 @@ document.addEventListener('pointerdown', e => { if (!bar.hidden && !e.target.clo
 /* deep links from the guide: #L:12 (lecture), #d:hadeel, #m:0, #p:0, #r, #b:soul, #rep; #mini / #final / #lectures scroll to a section */
 function route(){
   const h = decodeURIComponent((location.hash || '').slice(1)); if (!h) return false;
-  if (/^(mini|final|lectures)$/.test(h)){ if (view.name !== 'home') go({name:'home'}); setTimeout(() => { const el = document.getElementById(h); if (el) el.scrollIntoView({block:'start'}); }, 30); return true; }
-  const ok = /^(L:\d+|d:[a-z]+|m:\d+|p:\d+|b:[a-z0-9-]+|r|rep|o:\d+|oa:[GH]|oL:\d+)$/.test(h) && ids(h).length;
+  if (/^(mini|final|lectures|complaints)$/.test(h)){ if (view.name !== 'home') go({name:'home'}); setTimeout(() => { const el = document.getElementById(h); if (el) el.scrollIntoView({block:'start'}); }, 30); return true; }
+  const ok = /^(L:\d+|d:[a-z]+|m:\d+|p:\d+|b:[a-z0-9-]+|r|rep|o:\d+|oa:[GH]|oL:\d+|c:[a-z]+)$/.test(h) && ids(h).length;
   if (ok){ open(h); return true; }
   return false;
 }
 window.addEventListener('hashchange', route);
 window.addEventListener('popstate', () => { if (go._skip){ go._skip = 0; return; } if (view.name === 'quiz'){ go._pop = 1; go({name:'home'}); go._pop = 0; } });
 const _go = go;
-go = function(v){ if (v.name === 'home' && /^#(L|d|m|p|b):|^#r$|^#rep$/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); _go(v); };
+go = function(v){ if (v.name === 'home' && /^#(L|d|m|p|b|c):|^#r$|^#rep$/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); _go(v); };
 document.addEventListener('click', e => { const b = e.target; if (b && b.dataset && b.dataset.act === 'hidenote'){ try { localStorage.setItem('obgb-oldnote', '1'); } catch(x){} const n = document.querySelector('.newnote'); if (n) n.remove(); } });
 document.addEventListener('change', e => {
   const b = e.target; if (!b || !b.dataset) return;
@@ -1011,7 +1029,7 @@ document.addEventListener('change', e => {
 });
 render();
 route();
-window.QB = {get S(){ try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 1 && x.a && x.last && JSON.stringify(x) !== JSON.stringify(S)) S = Object.assign(blank(), x); } catch(e) {} return S; }, take(x){ S = Object.assign(blank(), x); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} redraw(); }, view: () => view, toast};
+window.QB = {get S(){ try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 1 && x.a && x.last && JSON.stringify(x) !== JSON.stringify(S)) S = Object.assign(blank(), x); } catch(e) {} return S; }, take(x){ S = Object.assign(blank(), x); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} redraw(); }, view: () => view, open, toast};
 { const c = document.createElement('script'); c.src = 'cloud.js?v=1'; document.body.appendChild(c); }
 };
 </script>
