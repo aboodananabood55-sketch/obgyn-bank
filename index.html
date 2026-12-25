@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><script>(function(){try{var t=localStorage.getItem('obg-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}})()</script>
+<meta charset="utf-8"><script>(function(){try{var t=localStorage.getItem('obg-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}})()</script><script src="/obgyn-guide/hub.js?v=1" data-site="bank"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OB/GYN QBank · Hayat</title>
 <meta name="description" content="OB/GYN past papers (committee QBank, Final and Mini OSCE) with checked answers, explanations and the slide page for each question.">
@@ -292,8 +292,8 @@ mark.h1{background:var(--h1)} mark.h2{background:var(--h2)} mark.h3{background:v
   .newnote{margin:14px 0;padding:12px 14px;border-radius:12px;background:var(--ok-soft);border:1px solid var(--ok);line-height:1.5;color:var(--ink)}
   .newnote b{color:var(--ok)}
   .newnote .lnk{color:var(--muted)}
-.hero{position:relative}.hbtn{position:absolute;top:2px;inset-inline-end:0;display:flex;gap:8px}#acct,#thm{min-height:34px;font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}#acct{font-weight:600;border-color:var(--acc);color:var(--acc)}#acct.in{background:var(--acc-soft)}.dlg .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.dlg p{margin:0}
-@media(max-width:640px){.hero{padding-top:48px}}
+.hubb.iconbtn{color:var(--acc)}#acct,#thm{min-height:34px;font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}#acct{font-weight:600;border-color:var(--acc);color:var(--acc)}#acct.in{background:var(--acc-soft)}.dlg .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.dlg p{margin:0}
+@media(max-width:640px){.hero{padding-top:18px}.topbar:not(.sitebar) .hubb span{display:none}}@media(max-width:400px){.topbar .hm{display:none}.topbar .rw{gap:6px}}
 @media screen{:root[data-theme="dark"] .tipnote{background:#2e2616;border-color:#5a4720;color:#ecd9b4}}
 @media screen and (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tipnote{background:#2e2616;border-color:#5a4720;color:#ecd9b4}}
 .lec small{display:block;font-size:.84em;font-weight:400;color:var(--muted,inherit);opacity:.8;margin-top:2px}
@@ -553,8 +553,9 @@ function home(){
   const nF = ALL.filter(i => Q[i].k === 'F').length, nM = ALL.filter(i => Q[i].k === 'M').length, nR = ALL.filter(i => Q[i].k === 'R').length;
   const ncor = ALL.filter(i => (Q[i].f || '').includes('c')).length;
   app.innerHTML = `
+  <div class="topbar sitebar"><div class="rw"><button class="iconbtn" data-hub="All sites"></button><div class="t"></div><button id="acct" data-acct>Sign in</button><button id="thm" title="Theme: ${window.thmLabel?thmLabel():'System'}"><span class="ti">${window.thmIcon?thmIcon():'🖥️'}</span> <span class="tl">${window.thmLabel?thmLabel():'System'}</span></button></div></div>
   <header class="hero"><div class="mark" aria-hidden="true"></div><div><h1>OB/GYN QBank</h1>
-    <p>All the committee past papers for OB/GYN, explained and sorted by lecture and by complaint. Batch Hayat 2026–27.</p></div><div class="hbtn"><button id="acct" data-acct>Sign in</button><button id="thm" title="Theme: ${window.thmLabel?thmLabel():'System'}"><span class="ti">${window.thmIcon?thmIcon():'🖥️'}</span> <span class="tl">${window.thmLabel?thmLabel():'System'}</span></button></div></header>
+    <p>All the committee past papers for OB/GYN, explained and sorted by lecture and by complaint. Batch Hayat 2026–27.</p></div></header>
   <div class="tipnote">⚠️ Open this site in your browser (Chrome or Safari), not inside WhatsApp or Telegram, so your progress stays saved.</div>
   <div class="stats">
     <div class="stat"><b>${POOL().length}</b><span>questions</span></div>
@@ -737,10 +738,11 @@ function quiz(){
   const showMeta = answered || view.rev || !/^[pmc]:|^r$|^f$|^s$|^rep$|^mis$|^cor$/.test(view.c);
   app.innerHTML = `
   <div class="topbar"><div class="rw">
-    <button class="iconbtn" data-act="home">← Home</button>
+    <button class="iconbtn" data-act="home" aria-label="Home">←<span class="hm"> Home</span></button>
     <div class="t"><b>${esc(catName(view.c))}${view.rev ? ' · review' : exam ? ' · exam' : ''}</b><span class="mono" style="white-space:nowrap">Q ${view.i + 1}/${list.length}${exam ? ` · ${Object.keys(S.a[view.c] || {}).filter(x => list.includes(x)).length} answered` : ` · ${t.done} done · ${t.ok} right`}</span></div>
     <button class="iconbtn" data-act="pal" aria-expanded="${!!view.pal}" aria-label="All questions">${view.pal ? '✕' : '☰'}</button>
     ${exam ? '' : `<button class="iconbtn" data-pdf="${view.c}" title="Export this set as PDF">PDF</button>`}
+    <button class="iconbtn" data-hub="Sites"></button>
   </div><div class="track">${list.map((x, k) => `<i class="${k === view.i ? 'cur' : exam ? ((S.a[view.c] || {})[x] !== undefined ? 'don' : '') : st(view.c, x)}"></i>`).join('')}</div></div>
   ${pal}
   <article class="card">
@@ -774,7 +776,7 @@ function results(){
   const byL = {}; list.forEach(i => { const L = Q[i].L; (byL[L] = byL[L] || {n:0, ok:0}).n++; if (pick(i) === Q[i].a) byL[L].ok++; });
   const wrong = list.map((i, k) => [i, k]).filter(([i]) => pick(i) !== Q[i].a);
   app.innerHTML = `
-  <div class="topbar"><div class="rw"><button class="iconbtn" data-act="home">← Home</button><div class="t"><b>${esc(catName(cat))}</b><span>Results</span></div></div></div>
+  <div class="topbar"><div class="rw"><button class="iconbtn" data-act="home" aria-label="Home">←<span class="hm"> Home</span></button><div class="t"><b>${esc(catName(cat))}</b><span>Results</span></div><button class="iconbtn" data-hub="Sites"></button></div></div>
   <article class="card">
     <div class="score"><div class="big mono">${p}%</div><div><h2 style="font-size:22px">${ok} of ${list.length} correct</h2>
       <div class="msg">${list.length - done ? (list.length - done) + ' not answered. ' : ''}${p === 100 ? 'Full marks.' : p >= 80 ? 'Strong. Review the misses and move on.' : p >= 60 ? 'Good base. Read the explanations of the misses.' : 'Go through the explanations, then retry this set.'}</div></div></div>
@@ -1030,7 +1032,6 @@ document.addEventListener('change', e => {
 render();
 route();
 window.QB = {get S(){ try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 1 && x.a && x.last && JSON.stringify(x) !== JSON.stringify(S)) S = Object.assign(blank(), x); } catch(e) {} return S; }, take(x){ S = Object.assign(blank(), x); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} redraw(); }, view: () => view, open, toast};
-{ const c = document.createElement('script'); c.src = 'cloud.js?v=1'; document.body.appendChild(c); }
 };
 </script>
 <script>
