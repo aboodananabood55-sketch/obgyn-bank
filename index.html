@@ -293,7 +293,7 @@ mark.h1{background:var(--h1)} mark.h2{background:var(--h2)} mark.h3{background:v
   .newnote b{color:var(--ok)}
   .newnote .lnk{color:var(--muted)}
 .hubb.iconbtn{color:var(--acc)}#acct,#thm{min-height:34px;font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}#acct{font-weight:600;border-color:var(--acc);color:var(--acc)}#acct.in{background:var(--acc-soft)}.dlg .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.dlg p{margin:0}
-@media(max-width:640px){.hero{padding-top:18px}.topbar:not(.sitebar) .hubb span{display:none}}@media(max-width:400px){.topbar .hm{display:none}.topbar .rw{gap:6px}}
+@media(max-width:640px){.hero{padding-top:18px}.topbar:not(.sitebar) .hubb span{display:none}}@media(max-width:400px){.topbar .hm{display:none}.topbar .rw{gap:5px}.topbar .iconbtn{padding:7px 8px}}.trb{color:var(--acc)!important;min-width:32px}
 @media screen{:root[data-theme="dark"] .tipnote{background:#2e2616;border-color:#5a4720;color:#ecd9b4}}
 @media screen and (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tipnote{background:#2e2616;border-color:#5a4720;color:#ecd9b4}}
 .lec small{display:block;font-size:.84em;font-weight:400;color:var(--muted,inherit);opacity:.8;margin-top:2px}
@@ -324,15 +324,16 @@ let S = blank();
 try { const raw = localStorage.getItem(KEY); if (raw){ const x = JSON.parse(raw); if (x && x.v === 1) S = Object.assign(blank(), x); } } catch(e) {}
 function migXP(){ try { let ch = 0; Object.keys(S.xp || {}).forEach(c => { const a = S.a[c] || {}; Object.keys(a).forEach(i => { if (!S.last[i]){ S.last[i] = [a[i], (S.xp[c] && S.xp[c].done) || Date.now()]; ch = 1; } }); }); if (Object.keys(S.xp || {}).length){ S.xp = {}; ch = 1; } if (ch) localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
 migXP();
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} window.dispatchEvent(new Event('obgb-save')); }
+function save(){ if (demo) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} window.dispatchEvent(new Event('obgb-save')); }
 /* draw again after another tab or device changed something, but never while the student is typing or selecting */
 let rdT = null;
+var demo = null; /* the example pages of the ? guide are open: nothing is saved */
 function redraw(){ clearTimeout(rdT); const a = document.activeElement, sel = window.getSelection();
   if (typeof render !== 'function') return;
   if ((a && /^(TEXTAREA|INPUT)$/.test(a.tagName) && app.contains(a) && a.type !== 'checkbox') || (sel && !sel.isCollapsed) || armed){ rdT = setTimeout(redraw, 1500); return; }
   const y = window.scrollY; render(); window.scrollTo({top: y}); }
 /* another tab saved: take its state so neither tab overwrites the other */
-window.addEventListener('storage', e => { if (e.key !== KEY || !e.newValue) return; try { const x = JSON.parse(e.newValue); if (x && x.v === 1){ S = Object.assign(blank(), x); redraw(); } } catch(err) {} });
+window.addEventListener('storage', e => { if (e.key !== KEY || !e.newValue || demo) return; try { const x = JSON.parse(e.newValue); if (x && x.v === 1){ S = Object.assign(blank(), x); redraw(); } } catch(err) {} });
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const DOC = M.docs, LEC = M.lectures, GRP = M.groups;
 const docOf = id => LEC[Q[id].L] ? LEC[Q[id].L].d : null;
@@ -553,7 +554,7 @@ function home(){
   const nF = ALL.filter(i => Q[i].k === 'F').length, nM = ALL.filter(i => Q[i].k === 'M').length, nR = ALL.filter(i => Q[i].k === 'R').length;
   const ncor = ALL.filter(i => (Q[i].f || '').includes('c')).length;
   app.innerHTML = `
-  <div class="topbar sitebar"><div class="rw"><button class="iconbtn" data-hub="All sites"></button><div class="t"></div><button id="acct" data-acct>Sign in</button><button id="thm" title="Theme: ${window.thmLabel?thmLabel():'System'}"><span class="ti">${window.thmIcon?thmIcon():'🖥️'}</span> <span class="tl">${window.thmLabel?thmLabel():'System'}</span></button></div></div>
+  <div class="topbar sitebar"><div class="rw"><button class="iconbtn" data-hub="All sites"></button><div class="t"></div><button class="iconbtn" data-tour><i>?</i></button><button id="acct" data-acct>Sign in</button><button id="thm" title="Theme: ${window.thmLabel?thmLabel():'System'}"><span class="ti">${window.thmIcon?thmIcon():'🖥️'}</span> <span class="tl">${window.thmLabel?thmLabel():'System'}</span></button></div></div>
   <header class="hero"><div class="mark" aria-hidden="true"></div><div><h1>OB/GYN QBank</h1>
     <p>All the committee past papers for OB/GYN, explained and sorted by lecture and by complaint. Batch Hayat 2026–27.</p></div></header>
   <div class="tipnote">⚠️ Open this site in your browser (Chrome or Safari), not inside WhatsApp or Telegram, so your progress stays saved.</div>
@@ -742,6 +743,7 @@ function quiz(){
     <div class="t"><b>${esc(catName(view.c))}${view.rev ? ' · review' : exam ? ' · exam' : ''}</b><span class="mono" style="white-space:nowrap">Q ${view.i + 1}/${list.length}${exam ? ` · ${Object.keys(S.a[view.c] || {}).filter(x => list.includes(x)).length} answered` : ` · ${t.done} done · ${t.ok} right`}</span></div>
     <button class="iconbtn" data-act="pal" aria-expanded="${!!view.pal}" aria-label="All questions">${view.pal ? '✕' : '☰'}</button>
     ${exam ? '' : `<button class="iconbtn" data-pdf="${view.c}" title="Export this set as PDF">PDF</button>`}
+    <button class="iconbtn" data-tour><i>?</i></button>
     <button class="iconbtn" data-hub="Sites"></button>
   </div><div class="track">${list.map((x, k) => `<i class="${k === view.i ? 'cur' : exam ? ((S.a[view.c] || {})[x] !== undefined ? 'don' : '') : st(view.c, x)}"></i>`).join('')}</div></div>
   ${pal}
@@ -776,7 +778,7 @@ function results(){
   const byL = {}; list.forEach(i => { const L = Q[i].L; (byL[L] = byL[L] || {n:0, ok:0}).n++; if (pick(i) === Q[i].a) byL[L].ok++; });
   const wrong = list.map((i, k) => [i, k]).filter(([i]) => pick(i) !== Q[i].a);
   app.innerHTML = `
-  <div class="topbar"><div class="rw"><button class="iconbtn" data-act="home" aria-label="Home">←<span class="hm"> Home</span></button><div class="t"><b>${esc(catName(cat))}</b><span>Results</span></div><button class="iconbtn" data-hub="Sites"></button></div></div>
+  <div class="topbar"><div class="rw"><button class="iconbtn" data-act="home" aria-label="Home">←<span class="hm"> Home</span></button><div class="t"><b>${esc(catName(cat))}</b><span>Results</span></div><button class="iconbtn" data-tour><i>?</i></button><button class="iconbtn" data-hub="Sites"></button></div></div>
   <article class="card">
     <div class="score"><div class="big mono">${p}%</div><div><h2 style="font-size:22px">${ok} of ${list.length} correct</h2>
       <div class="msg">${list.length - done ? (list.length - done) + ' not answered. ' : ''}${p === 100 ? 'Full marks.' : p >= 80 ? 'Strong. Review the misses and move on.' : p >= 60 ? 'Good base. Read the explanations of the misses.' : 'Go through the explanations, then retry this set.'}</div></div></div>
@@ -1031,7 +1033,21 @@ document.addEventListener('change', e => {
 });
 render();
 route();
-window.QB = {get S(){ try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 1 && x.a && x.last && JSON.stringify(x) !== JSON.stringify(S)) S = Object.assign(blank(), x); } catch(e) {} return S; }, take(x){ S = Object.assign(blank(), x); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} redraw(); }, view: () => view, open, toast};
+/* tour.js: pages for the ? guide. They use a copy of the student's state; null puts his own page and state back. */
+window.HUBSITE = {busy: () => !!demo, take(){}};
+function tourView(n){
+  if (!n){ if (!demo) return; const d = demo; demo = null; try { const x = JSON.parse(localStorage.getItem(KEY)); S = Object.assign(blank(), x && x.v === 1 ? x : JSON.parse(d.s)); } catch(e){ S = Object.assign(blank(), JSON.parse(d.s)); } view = d.v; render(); return; }
+  if (!demo) demo = {v: view, s: JSON.stringify(S)};
+  S = Object.assign(blank(), JSON.parse(demo.s));
+  if (n === 'home') view = {name:'home'};
+  else { const c = 'L:9', list = ids(c), i = Math.max(0, list.findIndex(x => Q[x].rp > 1 && !Q[x].c && !Q[x].im && Q[x].q.length > 60 && Q[x].q.length < 200)), id = list[i];
+    S.a = {}; S.sk = {}; delete S.hl[id]; delete S.nt[id]; delete S.fl[id];
+    if (n !== 'quiz') S.a[c] = {[id]: Q[id].a};
+    if (n === 'pal') list.slice(0, 7).forEach((x, k) => { S.a[c][x] = k % 3 === 1 ? (Q[x].a + 1) % Q[x].o.length : Q[x].a; });
+    view = {name:'quiz', c, i, pal: n === 'pal'}; }
+  render();
+}
+window.QB = {tour: tourView, get S(){ if (demo) return S; try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 1 && x.a && x.last && JSON.stringify(x) !== JSON.stringify(S)) S = Object.assign(blank(), x); } catch(e) {} return S; }, take(x){ S = Object.assign(blank(), x); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} redraw(); }, view: () => view, open, toast};
 };
 </script>
 <script>
@@ -1048,5 +1064,6 @@ window.QB = {get S(){ try { const x = JSON.parse(localStorage.getItem(KEY)); if 
     document.body.appendChild(sc); }
 })();
 </script>
-<script>(function(){var K='obg-theme',O=['system','light','dark'],I={system:'🖥️',light:'☀️',dark:'🌙'},L={system:'System',light:'Light',dark:'Dark',title:'Theme'};function g(){try{var t=localStorage.getItem(K);return t==='light'||t==='dark'?t:'system'}catch(e){return 'system'}}function s(t){var r=document.documentElement;if(t==='system'){r.removeAttribute('data-theme');try{localStorage.removeItem(K)}catch(e){}}else{r.setAttribute('data-theme',t);try{localStorage.setItem(K,t)}catch(e){}}u()}function u(){var b=document.getElementById('thm');if(!b)return;var t=g(),i=b.querySelector('.ti'),l=b.querySelector('.tl');if(i)i.textContent=I[t];if(l)l.textContent=L[t];b.title=L.title+': '+L[t];b.setAttribute('aria-label',b.title)}window.thmIcon=function(){return I[g()]};window.thmLabel=function(){return L[g()]};document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#thm');if(b){e.preventDefault();s(O[(O.indexOf(g())+1)%3])}});if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',u);else u()})()</script></body>
+<script>(function(){var K='obg-theme',O=['system','light','dark'],I={system:'🖥️',light:'☀️',dark:'🌙'},L={system:'System',light:'Light',dark:'Dark',title:'Theme'};function g(){try{var t=localStorage.getItem(K);return t==='light'||t==='dark'?t:'system'}catch(e){return 'system'}}function s(t){var r=document.documentElement;if(t==='system'){r.removeAttribute('data-theme');try{localStorage.removeItem(K)}catch(e){}}else{r.setAttribute('data-theme',t);try{localStorage.setItem(K,t)}catch(e){}}u()}function u(){var b=document.getElementById('thm');if(!b)return;var t=g(),i=b.querySelector('.ti'),l=b.querySelector('.tl');if(i)i.textContent=I[t];if(l)l.textContent=L[t];b.title=L.title+': '+L[t];b.setAttribute('aria-label',b.title)}window.thmIcon=function(){return I[g()]};window.thmLabel=function(){return L[g()]};document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#thm');if(b){e.preventDefault();s(O[(O.indexOf(g())+1)%3])}});if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',u);else u()})()</script><script>/* the guide needs the finished page */(function w(){ if (window.QB){ var s = document.createElement('script'); s.src = '/obgyn-guide/tour.js?v=1'; document.body.appendChild(s); } else setTimeout(w, 150); })();</script>
+</body>
 </html>
