@@ -297,6 +297,18 @@ mark.h1{background:var(--h1)} mark.h2{background:var(--h2)} mark.h3{background:v
 @media screen{:root[data-theme="dark"] .tipnote{background:#2e2616;border-color:#5a4720;color:#ecd9b4}}
 @media screen and (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tipnote{background:#2e2616;border-color:#5a4720;color:#ecd9b4}}
 .lec small{display:block;font-size:.84em;font-weight:400;color:var(--muted,inherit);opacity:.8;margin-top:2px}
+
+/* what the letters mean: a button that stays on the side, and the number of every question */
+.cdb{position:fixed;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:14;display:flex;align-items:center;gap:8px;border:1px solid var(--acc);border-right:0;border-radius:14px 0 0 14px;background:var(--acc);color:var(--acc-ink);padding:9px 13px 9px 14px;cursor:pointer;font-weight:700;font-size:14px;line-height:1.2;box-shadow:0 6px 20px rgba(0,0,0,.22);text-align:left}
+.cdb .mono{letter-spacing:.06em}.cdb.seen{background:var(--surface);color:var(--acc)}.cdb.new::before{content:"";position:absolute;inset:-1px 0 -1px -1px;border-radius:inherit;border:2px solid var(--acc);border-right:0;animation:cdp 1.8s ease-out infinite;pointer-events:none}@keyframes cdp{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.13,1.5);opacity:0}}
+@media(prefers-reduced-motion:reduce){.cdb.new::before{animation:none}}
+button.qid{border:1px solid var(--line);background:var(--sunk);border-radius:7px;padding:3px 7px;cursor:pointer;color:var(--ink);font-weight:600;display:inline-flex;gap:5px;align-items:center}button.qid i{font-style:normal;font-size:10.5px;width:15px;height:15px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center}
+.cds .box{max-width:560px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;position:relative;gap:10px}.cds h3{margin-right:40px}.cds .x{position:absolute;right:10px;top:10px;width:38px;height:38px;border:0;background:none;border-radius:50%;font-size:22px;line-height:1;cursor:pointer}
+.cds .gh{font-weight:700;font-size:14px;margin-top:4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cds .gh small{font-weight:600;font-size:12.5px;border-radius:999px;padding:2px 9px;background:var(--ok-soft);color:var(--ok)}.cds .gh.of small{background:var(--amber-soft);color:var(--amber)}
+.cdr{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14.5px;line-height:1.45}.cdr>b{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font:700 21px/1 var(--f-mono);background:var(--acc-soft);color:var(--acc)}.of~.cdr>b{background:var(--amber-soft);color:var(--amber)}.cdr strong{display:block;font-size:15.5px}.cdr strong small{font-weight:400;color:var(--muted);font-size:13px}.cdr.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}.cds .ft{font-size:13.5px;color:var(--muted);line-height:1.45}
+@media(max-width:480px){.dlg.cds{padding:8px}.cds .box{padding:14px 12px;gap:7px;max-height:calc(100dvh - 16px)}.cdr{grid-template-columns:34px minmax(0,1fr);gap:9px;padding:7px 9px;font-size:13.5px;line-height:1.38}.cdr>b{width:34px;height:34px;font-size:18px}.old2{gap:7px}}
+  .old2{display:grid;gap:10px}
+@media print{.cdb,.cds{display:none!important}}
 </style>
 </head>
 <body>
@@ -748,7 +760,7 @@ function quiz(){
   </div><div class="track">${list.map((x, k) => `<i class="${k === view.i ? 'cur' : exam ? ((S.a[view.c] || {})[x] !== undefined ? 'don' : '') : st(view.c, x)}"></i>`).join('')}</div></div>
   ${pal}
   <article class="card">
-    <div class="qmeta"><span class="qid">${id}</span>${badges(q)}${showMeta ? `<span class="badge b-lv">${esc(LEC[q.L].t)}</span>` : ''}<span class="sp"></span>
+    <div class="qmeta"><button type="button" class="qid" data-codes="${q.k}" title="What does ${q.k} mean?" aria-label="${id}. What does ${q.k} mean?">${id}<i>?</i></button>${badges(q)}${showMeta ? `<span class="badge b-lv">${esc(LEC[q.L].t)}</span>` : ''}<span class="sp"></span>
       <button class="flagbtn notebtn" data-act="note" aria-pressed="${!!S.nt[id]}">${NOTESVG}<span>${S.nt[id] ? 'Note ✓' : 'Note'}</span></button>
       <button class="flagbtn" data-act="flag" aria-pressed="${!!S.fl[id]}">${FLAGSVG}${S.fl[id] ? 'Flagged' : 'Flag'}</button></div>
     ${stn ? `<div class="station"><b>Station ${stn.s + 1} of ${stn.of}${view.c === 'r' && q.st ? ' · ' + esc(q.st) : ''}</b><span class="mono">Question ${stn.j + 1} of ${stn.n}</span></div>` : ''}
@@ -1022,6 +1034,34 @@ function route(){
   return false;
 }
 window.addEventListener('hashchange', route);
+/* ---- what F, M, R, G and H mean ---- */
+const CK = 'obgb-codes', seenC = () => { try { return !!localStorage.getItem(CK); } catch(e){ return true; } };
+const cdb = document.createElement('button'); cdb.type = 'button'; cdb.dataset.codes = ''; document.body.appendChild(cdb);
+function codeBtn(){ const v = seenC(); cdb.hidden = view.name !== 'home'; cdb.className = 'cdb ' + (v ? 'seen' : 'new'); cdb.innerHTML = v ? '<span class="mono">F M R G H</span><span>?</span>' : '<span>What do <span class="mono">F, M, R, G, H</span> mean?</span>'; cdb.setAttribute('aria-label', 'What do the letters F, M, R, G and H mean?'); }
+new MutationObserver(codeBtn).observe(app, {childList: true}); codeBtn();
+function codes(k){
+  const old = document.getElementById('dlg'); if (old) old.remove();
+  const n = x => ALL.filter(i => Q[i].k === x).length;
+  const row = (x, t, h) => `<div class="cdr${x === k ? ' on' : ''}"><b>${x}</b><div><strong>${t} <small>· ${n(x)} questions</small></strong>${h}</div></div>`;
+  const d = document.createElement('div'); d.className = 'dlg cds'; d.id = 'dlg'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'What the letters mean');
+  d.innerHTML = `<div class="box"><button type="button" class="x" data-act="dlgclose" aria-label="Close">×</button><h3>What do the letters mean?</h3>
+    <div><div class="gh">Main questions <small>always on</small></div></div>
+    ${row('F', 'Final', 'The committee QBank, the same one the group before us had. Batches: Vein, Harmony, Hope, Soul, Yaqeen, Athar, Wateen.')}
+    ${row('M', 'Mini OSCE', 'From the same committee QBank. All from batch Vein.')}
+    ${row('R', 'Hayat recalls', 'Our own batch: Mini OSCE questions the students remembered, 12 Nov 2026. Added to the QBank.')}
+    <div class="old2"><div class="gh of">Older batches <small>off until you turn them on</small></div>
+    ${row('G', 'Old Final', 'Testbank, Ihsan 2020, Soul 2020 and Soul 2021.')}
+    ${row('H', 'Old Mini OSCE', '2020 collection, and papers of Ihsan, Soul, Harmony, Wateen and others.')}</div>
+    <p class="ft"><b>G and H are extra:</b> not in the committee QBank, and some topics may no longer be taught. To add them, tick “Include older-batch questions” on the home page.</p>
+    <p class="ft"><b class="mono">F035</b> = Final, question 35. You can type it in the search.</p></div>`;
+  document.body.appendChild(d); try { localStorage.setItem(CK, '1'); } catch(e){} codeBtn();
+  try { history.pushState({codes: 1}, ''); } catch(e){}
+  d.addEventListener('click', e => { if (e.target === d) d.remove(); });
+  new MutationObserver((m, o) => { if (d.isConnected) return; o.disconnect(); if (history.state && history.state.codes){ codes._x = 1; history.back(); } }).observe(document.body, {childList: true});
+  const on = d.querySelector('.cdr.on'); if (on && k) on.scrollIntoView({block: 'nearest'}); d.querySelector('.x').focus({preventScroll: true});
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-codes]'); if (b) codes(b.dataset.codes); });
+window.addEventListener('popstate', e => { if (codes._x){ codes._x = 0; e.stopImmediatePropagation(); return; } const d = document.querySelector('.cds'); if (d){ history.state && history.state.codes || d.remove(); e.stopImmediatePropagation(); } }, true);
 window.addEventListener('popstate', () => { if (go._skip){ go._skip = 0; return; } if (view.name === 'quiz'){ go._pop = 1; go({name:'home'}); go._pop = 0; } });
 const _go = go;
 go = function(v){ if (v.name === 'home' && /^#(L|d|m|p|b|c):|^#r$|^#rep$/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); _go(v); };
@@ -1064,6 +1104,6 @@ window.QB = {tour: tourView, get S(){ if (demo) return S; try { const x = JSON.p
     document.body.appendChild(sc); }
 })();
 </script>
-<script>(function(){var K='obg-theme',O=['system','light','dark'],I={system:'🖥️',light:'☀️',dark:'🌙'},L={system:'System',light:'Light',dark:'Dark',title:'Theme'};function g(){try{var t=localStorage.getItem(K);return t==='light'||t==='dark'?t:'system'}catch(e){return 'system'}}function s(t){var r=document.documentElement;if(t==='system'){r.removeAttribute('data-theme');try{localStorage.removeItem(K)}catch(e){}}else{r.setAttribute('data-theme',t);try{localStorage.setItem(K,t)}catch(e){}}u()}function u(){var b=document.getElementById('thm');if(!b)return;var t=g(),i=b.querySelector('.ti'),l=b.querySelector('.tl');if(i)i.textContent=I[t];if(l)l.textContent=L[t];b.title=L.title+': '+L[t];b.setAttribute('aria-label',b.title)}window.thmIcon=function(){return I[g()]};window.thmLabel=function(){return L[g()]};document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#thm');if(b){e.preventDefault();s(O[(O.indexOf(g())+1)%3])}});if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',u);else u()})()</script><script>/* the guide needs the finished page */(function w(){ if (window.QB){ var s = document.createElement('script'); s.src = '/obgyn-guide/tour.js?v=1'; document.body.appendChild(s); } else setTimeout(w, 150); })();</script>
+<script>(function(){var K='obg-theme',O=['system','light','dark'],I={system:'🖥️',light:'☀️',dark:'🌙'},L={system:'System',light:'Light',dark:'Dark',title:'Theme'};function g(){try{var t=localStorage.getItem(K);return t==='light'||t==='dark'?t:'system'}catch(e){return 'system'}}function s(t){var r=document.documentElement;if(t==='system'){r.removeAttribute('data-theme');try{localStorage.removeItem(K)}catch(e){}}else{r.setAttribute('data-theme',t);try{localStorage.setItem(K,t)}catch(e){}}u()}function u(){var b=document.getElementById('thm');if(!b)return;var t=g(),i=b.querySelector('.ti'),l=b.querySelector('.tl');if(i)i.textContent=I[t];if(l)l.textContent=L[t];b.title=L.title+': '+L[t];b.setAttribute('aria-label',b.title)}window.thmIcon=function(){return I[g()]};window.thmLabel=function(){return L[g()]};document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#thm');if(b){e.preventDefault();s(O[(O.indexOf(g())+1)%3])}});if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',u);else u()})()</script><script>/* the guide needs the finished page */(function w(){ if (window.QB){ var s = document.createElement('script'); s.src = '/obgyn-guide/tour.js?v=2'; document.body.appendChild(s); } else setTimeout(w, 150); })();</script>
 </body>
 </html>
